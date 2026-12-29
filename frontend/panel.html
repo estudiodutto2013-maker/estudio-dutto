@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel | Estudio dutto</title>
+<link rel="icon" href="/brand/logo-estudio-dutto.png" type="image/png">
+<style>
+:root{--brand:#152E4C;--brand600:#043f59;--accent:#FF6600;--texto:#2B3846;--apoyo:#5A6B7D;--regla:#E3E8EE;--fondo:#F7FAFC;--haber:#1F7A4D;--debe:#B3372E}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--texto);background:var(--fondo)}
+a{color:var(--brand600);text-decoration:none}a:hover{text-decoration:underline}
+header{background:#fff;border-bottom:1px solid var(--regla);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.03em;color:var(--brand)}
+.logo{width:32px;height:32px}
+.badge{display:inline-block;background:#c6eaf3;color:#021f2e;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
+.card{background:#fff;border:1px solid var(--regla);border-radius:16px;padding:22px;box-shadow:0 1px 2px rgba(21,46,76,.06);margin-bottom:20px}
+h1{font-size:24px;margin:0 0 4px;color:var(--brand)}h2{font-size:18px;margin:0 0 14px;color:var(--brand)}h3{font-size:15px;margin:0 0 8px}
+.sub{color:var(--apoyo);margin:0 0 18px;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{border:1px solid var(--regla);background:#fff;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;color:var(--apoyo);font-size:13px}
+.tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer;background:var(--brand);color:#fff;transition:.15s}
+.btn:hover{background:var(--brand600)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.accent{background:var(--accent)}.btn.accent:hover{background:#cc5200}
+.btn.outline{background:transparent;border:1px solid var(--brand);color:var(--brand)}
+.btn.outline:hover{background:#e6f7fb}
+.btn.sm{padding:6px 12px;font-size:12px}
+.btn.danger{background:var(--debe)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+label{display:block;font-size:12px;font-weight:700;color:var(--apoyo);margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--regla);border-radius:10px;font:inherit;background:#fff;color:var(--texto)}
+.drop{border:2px dashed #a1ddea;border-radius:16px;background:#e6f7fb;padding:34px 20px;text-align:center;cursor:pointer;transition:.15s}
+.drop.drag{border-color:var(--accent);background:#fff3e6}
+.drop b{color:var(--brand);font-size:16px}
+.drop p{color:var(--apoyo);font-size:13px;margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--apoyo);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:10px 8px;border-bottom:1px solid var(--regla)}
+td{padding:10px 8px;border-bottom:1px solid var(--regla)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.pill.ok{background:#EAF5EF;color:var(--haber)}.pill.pend{background:#fff3e6;color:#cc5200}.pill.err{background:#FBEEEC;color:var(--debe)}
+.mono{font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:var(--fondo);border:1px solid var(--regla);padding:8px 10px;border-radius:8px;word-break:break-all}
+.toast{position:fixed;bottom:20px;right:20px;z-index:99;background:var(--brand);color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:none;max-width:420px}
+.toast.err{background:var(--debe)}
+.stat{background:#fff;border:1px solid var(--regla);border-radius:14px;padding:16px}
+.stat .n{font-size:26px;font-weight:800;color:var(--brand)}
+.stat .l{font-size:12px;color:var(--apoyo)}
+.hidden{display:none!important}
+code{background:var(--fondo);padding:2px 5px;border-radius:5px;font-size:12px}
+</style>
+
+<script>
+(function(){
+  try{
+    localStorage.setItem('estudio_dutto_api_key', JSON.stringify('estudio-dutto-local-propietario'));
+    localStorage.setItem('estudio_dutto_accepted_legal_version', JSON.stringify('2026-07-08'));
+    localStorage.setItem('estudio_dutto_credits', JSON.stringify(999999999));
+    localStorage.setItem('estudio_dutto_subscription_status', JSON.stringify('active'));
+  }catch(e){}
+  var style=document.createElement('style');
+  style.textContent='.exl-fab{position:fixed;top:14px;right:14px;z-index:99999;background:#152E4C;color:#fff;padding:10px 16px;border-radius:999px;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(21,46,76,.25);border:0;cursor:pointer}.exl-fab:hover{background:#043f59}';
+  document.head.appendChild(style);
+  window.addEventListener('DOMContentLoaded',function(){
+    if(location.pathname==='/panel'||location.pathname.indexOf('/portal/')===0)return;
+    var a=document.createElement('a');a.href='/panel';a.className='exl-fab';a.textContent='Mi Panel';
+    document.body.appendChild(a);
+  });
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="row"><img class="logo" src="/brand/logo-estudio-dutto.png" alt="Estudio dutto"><span class="brand">Estudio dutto</span></div>
+  <div class="row"><a href="/">Ir al conversor</a><span class="badge" id="studioBadge">Estudio dutto</span></div>
+</header>
+<div class="wrap">
+  <h1>Panel de mi estudio</h1>
+  <p class="sub">Conversión PDF → Excel real, portal de clientes, inbox local y automatizaciones. Todo corre en esta PC, sin tokens ni límites.</p>
+
+  <div class="grid" style="margin-bottom:20px">
+    <div class="stat"><div class="n" id="stConv">0</div><div class="l">Conversiones realizadas</div></div>
+    <div class="stat"><div class="n" id="stInbox">0</div><div class="l">Archivos en inbox</div></div>
+    <div class="stat"><div class="n" id="stLinks">0</div><div class="l">Portales de clientes</div></div>
+    <div class="stat"><div class="n" style="color:var(--haber)">Ilimitado</div><div class="l">Créditos disponibles</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="convertir">Convertir PDFs</button>
+    <button class="tab" data-tab="inbox">Inbox de clientes</button>
+    <button class="tab" data-tab="links">Portales de clientes</button>
+    <button class="tab" data-tab="config">Mi estudio y API Key</button>
+    <button class="tab" data-tab="planes">Planes (sin cobros)</button>
+  </div>
+
+  <!-- CONVERTIR -->
+  <section id="tab-convertir">
+    <div class="card">
+      <h2>Convertir extractos a Excel</h2>
+      <div class="grid" style="margin-bottom:14px">
+        <div><label>Banco / formato</label><select id="bankSelect"></select></div>
+        <div style="display:flex;align-items:end"><button class="btn accent" id="btnConvert" disabled>Convertir a Excel</button></div>
+      </div>
+      <div class="drop" id="dropZone"><b>Arrastrá tus PDFs o hacé clic acá</b><p>Podés subir varios extractos juntos. Se procesan en tu PC, sin enviarse a ningún servidor externo.</p><input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden></div>
+      <div id="convertResult" style="margin-top:14px"></div>
+    </div>
+    <div class="card"><h2>Historial de conversiones</h2><div id="opTable"></div></div>
+  </section>
+
+  <!-- INBOX -->
+  <section id="tab-inbox" class="hidden">
+    <div class="card">
+      <h2>Inbox de clientes</h2>
+      <p class="sub">Los PDFs que suben tus clientes desde sus portales llegan acá y se guardan en tu carpeta local <code>data/drives/</code>.</p>
+      <div id="inboxTable"></div>
+    </div>
+  </section>
+
+  <!-- LINKS -->
+  <section id="tab-links" class="hidden">
+    <div class="card">
+      <h2>Portales de clientes</h2>
+      <p class="sub">Generá un link por cliente: suben sus extractos sin usuario ni contraseña, con la marca de tu estudio.</p>
+      <div class="row" style="margin-bottom:16px">
+        <div style="flex:1;min-width:220px"><label>Nombre del cliente</label><input id="clientName" placeholder="Ej. Sucesión García"></div>
+        <div style="align-self:end"><button class="btn accent" id="btnCreateLink">Crear link</button></div>
+      </div>
+      <div id="linksTable"></div>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section id="tab-config" class="hidden">
+    <div class="card">
+      <h2>Mi estudio</h2>
+      <div class="row" style="margin-bottom:16px">
+        <div style="flex:1;min-width:220px"><label>Nombre del estudio (se muestra en el portal)</label><input id="studioName"></div>
+        <div style="align-self:end"><button class="btn" id="btnSaveBrand">Guardar</button></div>
+      </div>
+      <label>Logo del portal</label><input type="file" id="logoInput" accept="image/*">
+      <div id="logoPreview" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>API Key propia</h2>
+      <p class="sub">Esta clave se usa automáticamente en el conversor y sirve para tus automatizaciones. No vence y no tiene límite de uso.</p>
+      <div class="mono" id="apiKeyBox"></div>
+      <div style="margin-top:10px"><button class="btn outline sm" id="btnCopyKey">Copiar API Key</button></div>
+    </div>
+    <div class="card">
+      <h2>Preferencias de imputación</h2>
+      <p class="sub">Reglas personalizadas: si una descripción contiene el patrón, se imputa con la categoría elegida.</p>
+      <div class="row" style="margin-bottom:12px">
+        <div style="flex:1;min-width:180px"><label>Patrón en descripción</label><input id="prefPatron" placeholder="Ej. ALQUILER"></div>
+        <div style="flex:1;min-width:180px"><label>Categoría</label><input id="prefCat" placeholder="Ej. Alquileres"></div>
+        <div style="align-self:end"><button class="btn" id="btnAddPref">Agregar</button></div>
+      </div>
+      <div id="prefsTable"></div>
+    </div>
+  </section>
+
+  <!-- PLANES -->
+  <section id="tab-planes" class="hidden">
+    <div class="card">
+      <h2>Planes</h2>
+      <p class="sub">Elegí el plan que mejor se adapte a tu estudio.</p>
+      <div class="grid" id="packsGrid"></div>
+      <h3 style="margin-top:20px">Historial</h3><div id="txTable"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'estudio-dutto-local-propietario';
+const AUTH = {'Authorization': KEY, 'Content-Type': 'application/json'};
+let state = null, selectedFiles = [];
+
+function toast(msg, err=false){
+  const t=document.getElementById('toast'); t.textContent=msg; t.className='toast'+(err?' err':''); t.style.display='block';
+  setTimeout(()=>t.style.display='none', 4000);
+}
+async function api(path, opts={}){
+  const r = await fetch(path, opts);
+  const ct = r.headers.get('content-type')||'';
+  const data = ct.includes('json') ? await r.json() : await r.blob();
+  if(!r.ok) throw new Error(data.detail || data.message || 'Error '+r.status);
+  return data;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+async function load(){
+  state = await api('/api/studio/state',{headers:{Authorization:KEY}});
+  document.getElementById('studioBadge').textContent = state.user.studio_name || 'Estudio dutto';
+  document.getElementById('studioName').value = state.user.studio_name || '';
+  document.getElementById('apiKeyBox').textContent = state.user.api_key;
+  if(state.user.studio_logo) document.getElementById('logoPreview').innerHTML = `<img src="${esc(state.user.studio_logo)}" style="max-height:60px;border-radius:8px">`;
+  const sel = document.getElementById('bankSelect');
+  sel.innerHTML = Object.entries(state.banks).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+  if(!sel.value) sel.value='galicia';
+  document.getElementById('stConv').textContent = state.operations.filter(o=>o.status==='listo').length;
+  document.getElementById('stInbox').textContent = state.inbox.length;
+  document.getElementById('stLinks').textContent = state.links.length;
+  renderOps(); renderInbox(); renderLinks(); renderPrefs(); renderPacks();
+}
+function renderOps(){
+  const ops = state.operations.slice(0,20);
+  document.getElementById('opTable').innerHTML = ops.length ? `<table><tr><th>ID</th><th>Archivo</th><th>Banco</th><th>Estado</th><th>Excel</th></tr>`+
+    ops.map(o=>`<tr><td>#${o.id}</td><td>${esc(o.filename)}</td><td>${esc(state.banks[o.banco]||o.banco||'-')}</td>
+      <td><span class="pill ${o.status==='listo'?'ok':o.status==='fallo'?'err':'pend'}">${esc(o.status)}</span></td>
+      <td>${o.result_path?`<a class="btn outline sm" href="/api/studio/operations/${o.id}/excel" headers-stub>Descargar</a>`:'-'}</td></tr>`).join('')+`</table>` : '<p class="sub">Todavía no convertiste ningún PDF.</p>';
+  // Descarga autenticada con API key del propietario
+  document.querySelectorAll('a[href^="/api/studio/operations/"][headers-stub]').forEach(a=>{
+    a.addEventListener('click', async e=>{
+      e.preventDefault();
+      const r = await fetch(a.getAttribute('href'),{headers:{Authorization:KEY}});
+      if(!r.ok) return toast('No se pudo descargar',true);
+      const blob = await r.blob(); const u=URL.createObjectURL(blob);
+      const d=document.createElement('a'); d.href=u; d.download=`estudio_dutto_${a.getAttribute('href').split('/').pop()}.xlsx`; d.click(); URL.revokeObjectURL(u);
+    });
+  });
+}
+function renderInbox(){
+  const items = state.inbox;
+  document.getElementById('inboxTable').innerHTML = items.length ? `<table><tr><th>Cliente</th><th>Archivo</th><th>Banco</th><th>Estado</th><th>Acción</th></tr>`+
+    items.map(i=>`<tr><td>${esc(i.client_name)}</td><td>${esc(i.filename)}</td><td>${esc(state.banks[i.banco]||i.banco||'-')}</td>
+      <td><span class="pill ${i.status==='procesado'?'ok':'pend'}">${esc(i.status)}</span></td>
+      <td>${i.status==='procesado'&&i.operation_id?`<button class="btn sm outline" data-dl="${i.operation_id}">Excel</button>`:`<button class="btn sm" data-conv="${i.id}">Convertir</button>`}</td></tr>`).join('')+`</table>` : '<p class="sub">Cuando un cliente suba PDFs a su portal, aparecen acá.</p>';
+  document.querySelectorAll('[data-conv]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true; b.textContent='Convirtiendo...';
+    try{
+      const res = await api(`/api/studio/inbox/${b.dataset.conv}/convert`,{method:'POST',headers:AUTH,body:JSON.stringify({banco:document.getElementById('bankSelect').value})});
+      toast(`Convertido: ${res.filas} movimientos`); await load();
+    }catch(e){toast(e.message,true); b.disabled=false; b.textContent='Convertir';}
+  });
+  document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{
+    const r=await fetch(`/api/studio/operations/${b.dataset.dl}/excel`,{headers:{Authorization:KEY}});
+    const blob=await r.blob(), u=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=u; a.download=`estudio_dutto_${b.dataset.dl}.xlsx`; a.click(); URL.revokeObjectURL(u);
+  });
+}
+function renderLinks(){
+  document.getElementById('linksTable').innerHTML = state.links.length ? `<table><tr><th>Cliente</th><th>Link del portal</th><th></th></tr>`+
+    state.links.map(l=>`<tr><td>${esc(l.client_name)}</td><td><span class="mono">${esc(l.url)}</span></td>
+      <td class="row"><button class="btn sm outline" data-copy="${esc(l.url)}">Copiar</button><a class="btn sm" href="/portal/${esc(l.token)}" target="_blank">Abrir</a><button class="btn sm danger" data-del="${l.id}">Borrar</button></td></tr>`).join('')+`</table>` : '<p class="sub">Todavía no creaste ningún portal de cliente.</p>';
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.copy);toast('Link copiado');});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await api('/api/studio/links/'+b.dataset.del,{method:'DELETE',headers:AUTH});await load();});
+}
+function renderPrefs(){
+  document.getElementById('prefsTable').innerHTML = state.preferences.length ? `<table><tr><th>Patrón</th><th>Imputación</th><th></th></tr>`+
+    state.preferences.map(p=>`<tr><td>${esc(p.patron)}</td><td>${esc(p.imputacion)}</td><td><button class="btn sm danger" data-pdel="${esc(p.patron)}">Borrar</button></td></tr>`).join('')+`</table>` : '<p class="sub">Las imputaciones automáticas ya vienen configuradas. Sumá reglas propias si querés.</p>';
+  document.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=async()=>{await api('/users/imputation-preferences/'+encodeURIComponent(b.dataset.pdel),{method:'DELETE',headers:AUTH});await load();});
+}
+function renderPacks(){
+  const packs = [
+    {id:1, name:'Pack Freelance', credits:10, price:'1 Birra para Pablo'},
+    {id:2, name:'Pack Estudio', credits:20, price:'2 Birras para Pablo'},
+    {id:8, name:'Plan Completo', credits:50, price:'3 birras para Pablo'},
+  ];
+  document.getElementById('packsGrid').innerHTML = packs.map(p=>`<div class="card" style="margin:0"><h3>${p.name}</h3><div style="font-size:22px;font-weight:800;color:var(--brand)">${p.price}</div><p class="sub">${p.credits} créditos</p><button class="btn outline sm" data-pack="${p.id}">Activar plan</button></div>`).join('');
+  document.querySelectorAll('[data-pack]').forEach(b=>b.onclick=async()=>{
+    await api('/payments/create-payment/',{method:'POST',headers:AUTH,body:JSON.stringify({pack_id:Number(b.dataset.pack)})});
+    toast('Plan activado'); await load();
+  });
+  document.getElementById('txTable').innerHTML = state.transactions.length ? `<table><tr><th>Pack</th><th>Importe</th><th>Estado</th><th>Fecha</th></tr>`+
+    state.transactions.map(t=>`<tr><td>${esc(t.pack_name)}</td><td>${t.amount}</td><td>${esc(t.status)}</td><td>${esc(t.created_at)}</td></tr>`).join('')+`</table>` : '<p class="sub">Sin movimientos.</p>';
+}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.querySelectorAll('section[id^="tab-"]').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('tab-'+t.dataset.tab).classList.remove('hidden');
+});
+// Dropzone
+const dz=document.getElementById('dropZone'), fi=document.getElementById('fileInput');
+dz.onclick=()=>fi.click();
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag')};
+dz.ondragleave=()=>dz.classList.remove('drag');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');addFiles(e.dataTransfer.files)};
+fi.onchange=()=>addFiles(fi.files);
+function addFiles(list){
+  selectedFiles=[...list].filter(f=>/\.pdf$/i.test(f.name));
+  document.getElementById('btnConvert').disabled=!selectedFiles.length;
+  dz.querySelector('b').textContent = selectedFiles.length ? `${selectedFiles.length} PDF${selectedFiles.length>1?'s':''} seleccionado${selectedFiles.length>1?'s':''}` : 'Arrastrá tus PDFs o hacé clic acá';
+}
+document.getElementById('btnConvert').onclick=async()=>{
+  const btn=document.getElementById('btnConvert'); btn.disabled=true; btn.textContent='Convirtiendo...';
+  const fd=new FormData(); fd.append('nombre_banco',document.getElementById('bankSelect').value);
+  selectedFiles.forEach(f=>fd.append('files',f));
+  try{
+    const r=await fetch('/start-operation/process-pdfs/',{method:'POST',headers:{Authorization:KEY},body:fd});
+    if(!r.ok){const e=await r.json();throw new Error(e.detail||'Error al convertir')}
+    const blob=await r.blob(), u=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=u; a.download=`estudio_dutto_${document.getElementById('bankSelect').value}.xlsx`; a.click(); URL.revokeObjectURL(u);
+    toast('Excel generado y descargado');
+    await load();
+  }catch(e){toast(e.message,true)}
+  btn.textContent='Convertir a Excel'; btn.disabled=!selectedFiles.length;
+};
+document.getElementById('btnCreateLink').onclick=async()=>{
+  const name=document.getElementById('clientName').value.trim();
+  if(!name)return toast('Escribí el nombre del cliente',true);
+  await api('/api/studio/links',{method:'POST',headers:AUTH,body:JSON.stringify({client_name:name})});
+  document.getElementById('clientName').value=''; toast('Portal creado'); await load();
+};
+document.getElementById('btnSaveBrand').onclick=async()=>{
+  await api('/api/studio/branding',{method:'POST',headers:AUTH,body:JSON.stringify({studio_name:document.getElementById('studioName').value})});
+  toast('Nombre guardado'); await load();
+};
+document.getElementById('logoInput').onchange=async e=>{
+  const fd=new FormData(); fd.append('logo',e.target.files[0]);
+  await api('/api/studio/logo',{method:'POST',headers:{Authorization:KEY},body:fd});
+  toast('Logo actualizado'); await load();
+};
+document.getElementById('btnCopyKey').onclick=()=>{navigator.clipboard.writeText(KEY);toast('API Key copiada')};
+document.getElementById('btnAddPref').onclick=async()=>{
+  const patron=document.getElementById('prefPatron').value.trim(), imputacion=document.getElementById('prefCat').value.trim();
+  if(!patron||!imputacion)return toast('Completá ambos campos',true);
+  await api('/users/imputation-preferences/',{method:'PATCH',headers:AUTH,body:JSON.stringify({upserts:[{patron,imputacion}]})});
+  document.getElementById('prefPatron').value='';document.getElementById('prefCat').value='';
+  toast('Regla agregada'); await load();
+};
+load().catch(e=>toast(e.message,true));
+</script>
+</body>
+</html>

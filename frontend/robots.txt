@@ -1,0 +1,177 @@
+User-Agent: *
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: GPTBot
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: ChatGPT-User
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: OAI-SearchBot
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: ClaudeBot
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: Claude-User
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: Claude-SearchBot
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: anthropic-ai
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: PerplexityBot
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: Perplexity-User
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: Google-Extended
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: Applebot-Extended
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: Bytespider
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: CCBot
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: cohere-ai
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+User-Agent: Meta-ExternalAgent
+Allow: /
+Disallow: /c/
+Disallow: /ingresar/
+Disallow: /clientes
+Disallow: /inbox
+Disallow: /configuracion/
+Disallow: /cuenta
+Disallow: /api/
+Disallow: /api-proxy/
+
+Sitemap: /sitemap.xml
