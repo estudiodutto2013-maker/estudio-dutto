@@ -1,0 +1,43 @@
+/* Estudio Dutto — identidad visual sobre la estética original */
+@font-face{font-family:'Cormorant Garamond';src:url('/brand/fonts/cormorant.ttf') format('truetype');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url('/brand/fonts/cormorant-italic.ttf') format('truetype');font-weight:400 700;font-style:italic;font-display:swap}
+@font-face{font-family:'Outfit';src:url('/brand/fonts/outfit-300.ttf') format('truetype');font-weight:300;font-display:swap}
+@font-face{font-family:'Outfit';src:url('/brand/fonts/outfit-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Outfit';src:url('/brand/fonts/outfit-500.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'Outfit';src:url('/brand/fonts/outfit-600.ttf') format('truetype');font-weight:600;font-display:swap}
+:root{
+  --navy:#0D1B2A; --steel:#1E3A5F; --steel-mid:#2C5282;
+  --gold:#C9A84C; --gold-light:#E8C97A; --smoke:#F5F5F0;
+  --off-white:#FAFAF7; --muted:#6B7E8E; --border:#E2E8EE;
+  --chakra-fonts-heading:'Cormorant Garamond',Georgia,serif;
+  --chakra-fonts-body:'Outfit',system-ui,-apple-system,sans-serif;
+  --chakra-colors-brand-50:#F5F5F0; --chakra-colors-brand-100:#EBEDE8;
+  --chakra-colors-brand-200:#D8E0E6; --chakra-colors-brand-300:#B9C8D4;
+  --chakra-colors-brand-400:#5B7A96; --chakra-colors-brand-500:#0D1B2A;
+  --chakra-colors-brand-600:#1E3A5F; --chakra-colors-brand-700:#2C5282;
+  --chakra-colors-brand-800:#0A1624; --chakra-colors-brand-900:#07101B;
+  --chakra-colors-accent-50:#FDF8EC; --chakra-colors-accent-100:#FAEDCE;
+  --chakra-colors-accent-200:#F2DEA6; --chakra-colors-accent-300:#E8C97A;
+  --chakra-colors-accent-400:#D8B55F; --chakra-colors-accent-500:#C9A84C;
+  --chakra-colors-accent-600:#A88938; --chakra-colors-accent-700:#836B2B;
+  --chakra-colors-accent-800:#63501F; --chakra-colors-accent-900:#433513;
+  --chakra-colors-gray-50:#F5F5F0; --chakra-colors-gray-100:#FAFAF7;
+  --chakra-colors-gray-200:#E2E8EE; --chakra-colors-gray-300:#CBD5DF;
+  --chakra-colors-gray-400:#9FB0BF; --chakra-colors-gray-500:#6B7E8E;
+  --chakra-colors-gray-600:#516575; --chakra-colors-gray-700:#2B3E50;
+  --chakra-colors-gray-800:#0D1B2A; --chakra-colors-gray-900:#0D1B2A;
+  --chakra-colors-texto:#0D1B2A; --chakra-colors-texto-apoyo:#6B7E8E;
+  --chakra-colors-regla:#E2E8EE;
+}
+html,body{font-family:'Outfit',system-ui,sans-serif;background:var(--smoke);color:var(--navy)}
+h1,h2,h3,h4,h5,.chakra-heading{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em}
+.chakra-button{font-family:'Outfit',system-ui,sans-serif;border-radius:10px}
+/* Logo de Estudio Dutto en el encabezado, sin tocar el DOM de React */
+header a[aria-label="Ir al inicio de Estudio Dutto"] svg{display:none!important}
+header a[aria-label="Ir al inicio de Estudio Dutto"] span.chakra-stack::before{
+  content:"";display:inline-block;flex:0 0 auto;width:42px;height:42px;
+  background:url('/brand/logo-estudio-dutto.png') center/contain no-repeat;
+}
+/* Sin botones Inbox, Ayuda ni redes sociales: selector de planes preservado */
+a[href="/inbox"],button[href="/inbox"],a[href="/ayuda"],button[href="/ayuda"],
+a[aria-label=""],footer a[target="_blank"]{display:none!important}

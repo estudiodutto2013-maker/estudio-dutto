@@ -174,4 +174,4 @@ Disallow: /cuenta
 Disallow: /api/
 Disallow: /api-proxy/
 
-Sitemap: /sitemap.xml
+Sitemap: //sitemap.xml

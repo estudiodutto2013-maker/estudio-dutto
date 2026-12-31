@@ -2,10 +2,10 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Subir extractos | Estudio dutto</title>
+<title>Subir extractos | Portal de clientes</title>
 <link rel="icon" href="/brand/logo-estudio-dutto.png" type="image/png">
 <style>
-:root{--brand:#152E4C;--accent:#FF6600;--texto:#2B3846;--apoyo:#5A6B7D;--regla:#E3E8EE;--fondo:#F7FAFC}
+:root{--brand:#0D1B2A;--accent:#C9A84C;--texto:#0D1B2A;--apoyo:#6B7E8E;--regla:#E2E8EE;--fondo:#F7FAFC}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--texto);background:var(--fondo)}
 .card{max-width:620px;margin:60px auto;background:#fff;border:1px solid var(--regla);border-radius:20px;padding:32px;box-shadow:0 4px 16px rgba(21,46,76,.08)}
 .hd{display:flex;align-items:center;gap:12px;margin-bottom:20px}
@@ -14,37 +14,32 @@
 .sub{color:var(--apoyo);font-size:14px;margin:6px 0 22px}
 label{display:block;font-size:12px;font-weight:700;color:var(--apoyo);margin-bottom:6px}
 select,input{width:100%;padding:11px 13px;border:1px solid var(--regla);border-radius:10px;font:inherit}
-.drop{margin-top:14px;border:2px dashed #a1ddea;border-radius:16px;background:#e6f7fb;padding:36px 20px;text-align:center;cursor:pointer}
+.drop{margin-top:14px;border:2px dashed #D8E0E6;border-radius:16px;background:#F5F5F0;padding:36px 20px;text-align:center;cursor:pointer}
 .drop b{color:var(--brand);font-size:16px}.drop p{color:var(--apoyo);font-size:13px;margin:6px 0 0}
 .btn{width:100%;margin-top:16px;border:0;border-radius:999px;padding:13px;font-weight:700;font-size:15px;background:var(--accent);color:#fff;cursor:pointer}
-.btn:hover{background:#cc5200}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:hover{background:#A88938}.btn:disabled{opacity:.5;cursor:not-allowed}
 .msg{margin-top:16px;padding:12px 14px;border-radius:10px;background:#EAF5EF;color:#175E3B;font-size:14px;display:none}
 .msg.err{background:#FBEEEC;color:#8F2C25}
 .foot{text-align:center;color:var(--apoyo);font-size:12px;margin-top:20px}
 </style>
 
+
+<link rel="icon" type="image/png" href="/brand/logo-estudio-dutto.png">
+<link rel="stylesheet" href="/brand/dutto-theme.css">
 <script>
 (function(){
   try{
-    localStorage.setItem('estudio_dutto_api_key', JSON.stringify('estudio-dutto-local-propietario'));
-    localStorage.setItem('estudio_dutto_accepted_legal_version', JSON.stringify('2026-07-08'));
-    localStorage.setItem('estudio_dutto_credits', JSON.stringify(999999999));
-    localStorage.setItem('estudio_dutto_subscription_status', JSON.stringify('active'));
+    localStorage.setItem('dutto_api_key', JSON.stringify('dutto-admin'));
+    localStorage.setItem('dutto_accepted_legal_version', JSON.stringify('2026-07-08'));
+    localStorage.setItem('dutto_unlimited', JSON.stringify(0));
+    localStorage.setItem('dutto_subscription_status', JSON.stringify('active'));
   }catch(e){}
-  var style=document.createElement('style');
-  style.textContent='.exl-fab{position:fixed;top:14px;right:14px;z-index:99999;background:#152E4C;color:#fff;padding:10px 16px;border-radius:999px;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(21,46,76,.25);border:0;cursor:pointer}.exl-fab:hover{background:#043f59}';
-  document.head.appendChild(style);
-  window.addEventListener('DOMContentLoaded',function(){
-    if(location.pathname==='/panel'||location.pathname.indexOf('/portal/')===0)return;
-    var a=document.createElement('a');a.href='/panel';a.className='exl-fab';a.textContent='Mi Panel';
-    document.body.appendChild(a);
-  });
 })();
 </script>
 </head>
 <body>
 <div class="card">
-  <div class="hd"><img id="logo" src="/brand/logo-estudio-dutto.png" alt="Estudio dutto"><div><h1 id="studioName">Estudio dutto</h1><div style="font-size:13px;color:var(--apoyo)" id="greeting">Portal de carga de extractos</div></div></div>
+  <div class="hd"><img id="logo" src="/brand/logo-estudio-dutto.png" alt=""><div><h1 id="studioName">Mi Estudio</h1><div style="font-size:13px;color:var(--apoyo)" id="greeting">Portal de carga de extractos</div></div></div>
   <p class="sub">Subí tus extractos bancarios en PDF. Van directo al inbox de tu estudio, sin crear usuario ni contraseña.</p>
   <label>Banco del extracto</label><select id="bankSelect"></select>
   <div class="drop" id="drop"><b>Arrastrá tus PDFs o hacé clic acá</b><p>Archivos PDF descargados del homebanking</p><input type="file" id="fi" accept="application/pdf,.pdf" multiple hidden></div>
@@ -67,9 +62,9 @@ async function init(){
 }
 const dz=document.getElementById('drop'),fi=document.getElementById('fi');
 dz.onclick=()=>fi.click();
-dz.ondragover=e=>{e.preventDefault();dz.style.borderColor='#FF6600'};
-dz.ondragleave=()=>dz.style.borderColor='#a1ddea';
-dz.ondrop=e=>{e.preventDefault();dz.style.borderColor='#a1ddea';setFiles(e.dataTransfer.files)};
+dz.ondragover=e=>{e.preventDefault();dz.style.borderColor='#C9A84C'};
+dz.ondragleave=()=>dz.style.borderColor='#D8E0E6';
+dz.ondrop=e=>{e.preventDefault();dz.style.borderColor='#D8E0E6';setFiles(e.dataTransfer.files)};
 fi.onchange=()=>setFiles(fi.files);
 function setFiles(list){files=[...list].filter(f=>/\.pdf$/i.test(f.name));document.getElementById('btn').disabled=!files.length;dz.querySelector('b').textContent=files.length?`${files.length} PDF${files.length>1?'s':''} listo${files.length>1?'s':''} para enviar`:'Arrastrá tus PDFs o hacé clic acá'}
 document.getElementById('btn').onclick=async()=>{

@@ -1,6 +1,7 @@
-"""Estudio dutto: backend de conversión PDF a Excel y gestión del estudio.
+"""Estudio Dutto local: backend propio, sin conexión con servicios externos.
 
-Incluye panel de estudio, portal de clientes, inbox y planes de suscripción.
+Implementa el mismo contrato HTTP/UI que el frontend original y agrega
+panel de estudio, portal de clientes, inbox local y facturación simulada.
 """
 import os
 import io
@@ -34,17 +35,17 @@ FRONTEND = os.path.join(ROOT, "frontend")
 DATA = os.path.join(ROOT, "data")
 RESULTS = os.path.join(DATA, "results")
 DRIVES = os.path.join(DATA, "drives")
-DB_PATH = os.path.join(DATA, "estudio_dutto.db")
+DB_PATH = os.path.join(DATA, "estudiodutto.db")
 for d in (DATA, RESULTS, DRIVES):
     os.makedirs(d, exist_ok=True)
 
-OWNER_KEY = os.environ.get("OWNER_KEY", "estudio-dutto-local-propietario").strip()
+OWNER_KEY = os.environ.get("OWNER_KEY", "dutto-admin").strip()
 PANEL_PASSWORD = os.environ.get("PANEL_PASSWORD", "").strip()
 ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 TURSO_URL = os.environ.get("TURSO_DATABASE_URL", "").strip()
 TURSO_TOKEN = os.environ.get("TURSO_AUTH_TOKEN", "").strip()
 USE_TURSO = bool(TURSO_URL and TURSO_TOKEN and TursoConnection)
-UNLIMITED = 999999999
+UNLIMITED = 0
 
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
@@ -122,12 +123,12 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT UNIQUE NOT NULL,
             api_key TEXT UNIQUE NOT NULL,
-            credits INTEGER NOT NULL DEFAULT 999999999,
+            credits INTEGER NOT NULL DEFAULT 0,
             subscription_status TEXT DEFAULT 'active',
             accepted_legal_version TEXT DEFAULT '2026-07-08',
             analytics_id TEXT,
             studio_id TEXT,
-            studio_name TEXT DEFAULT 'Estudio dutto',
+            studio_name TEXT DEFAULT 'Mi Estudio',
             studio_logo TEXT,
             created_at TEXT NOT NULL
         );
@@ -197,7 +198,7 @@ def init_db():
             con.execute(
                 "INSERT INTO users(email,api_key,credits,subscription_status,accepted_legal_version,analytics_id,studio_id,studio_name,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
                 ("propietario@local", OWNER_KEY, UNLIMITED, "active", "2026-07-08",
-                 uuid.uuid4().hex, "estudio-local", "Estudio dutto", now()),
+                 uuid.uuid4().hex, "estudio-local", "Mi Estudio", now()),
             )
 
 
@@ -346,7 +347,7 @@ def auth_local_login():
             key = "exl_" + base64.urlsafe_b64encode(os.urandom(24)).decode().rstrip("=")
             con.execute(
                 "INSERT INTO users(email,api_key,credits,subscription_status,accepted_legal_version,analytics_id,studio_id,studio_name,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
-                (email, key, UNLIMITED, "active", "2026-07-08", uuid.uuid4().hex, "estudio-local", "Estudio dutto", now()),
+                (email, key, UNLIMITED, "active", "2026-07-08", uuid.uuid4().hex, "estudio-local", "Mi Estudio", now()),
             )
             row = con.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
     return jsonify(_session_payload(dict(row)))
@@ -376,7 +377,7 @@ def create_user():
         cur = con.execute(
             "INSERT INTO users(email,api_key,credits,subscription_status,accepted_legal_version,analytics_id,studio_id,studio_name,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
             (email, key, UNLIMITED, "active", body.get("legal_version") or "2026-07-08",
-             uuid.uuid4().hex, "estudio-" + uuid.uuid4().hex[:8], "Estudio dutto", now()),
+             uuid.uuid4().hex, "estudio-" + uuid.uuid4().hex[:8], "Mi Estudio", now()),
         )
         uid = cur.lastrowid
     return jsonify({
@@ -392,7 +393,7 @@ def get_credits(user):
     return jsonify({
         "credits": UNLIMITED,
         "subscription_status": "active",
-        "pack_name": "Plan Estudio dutto",
+        "pack_name": "Plan Propietario Local",
         "pack_id": 99,
         "pack_billing_period_months": 12,
         "facturador_active": True,
@@ -467,6 +468,10 @@ def subscription_packs():
 
 
 @app.route("/payments/create-payment/", methods=["POST"])
+def _no_payments():
+    return jsonify({"error": "Plataforma propia sin cobros"}), 400
+
+@app.route("/_disabled_create_payment", methods=["POST"])
 @require_auth
 def create_payment(user):
     body = request.get_json(silent=True) or {}
@@ -477,7 +482,7 @@ def create_payment(user):
     with db() as con:
         con.execute(
             "INSERT INTO transactions(user_id,pack_id,pack_name,amount,credits,status,created_at) VALUES(?,?,?,?,?,?,?)",
-            (user["id"], pack["id"], pack["name"], pack["price"], pack["credits"], "aprobado", now()),
+            (user["id"], pack["id"], pack["name"], pack["price"], pack["credits"], "aprobado (local)", now()),
         )
     # Sin cobro real: todo es ilimitado
     return jsonify({
@@ -496,6 +501,10 @@ def transactions_history(user):
 
 
 @app.route("/subscriptions/create-subscription/", methods=["POST"])
+def _no_subscription():
+    return jsonify({"error": "Uso ilimitado sin suscripciones"}), 400
+
+@app.route("/_disabled_create_subscription", methods=["POST"])
 def create_subscription():
     return jsonify({"status": "active", "init_point": "/panel?pago=ok", "detail": "Sin cobros en versión local"})
 
@@ -597,7 +606,7 @@ def process_pdfs(user):
     resp = Response(payload, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     resp.headers["x-operation-id"] = str(op_id)
     resp.headers["x-archivos-no-procesados"] = ",".join(unprocessed)
-    resp.headers["Content-Disposition"] = 'attachment; filename="estudio_dutto.xlsx"'
+    resp.headers["Content-Disposition"] = 'attachment; filename="estudiodutto.xlsx"'
     resp.headers["Access-Control-Expose-Headers"] = "x-operation-id, x-archivos-no-procesados"
     return resp
 
@@ -725,7 +734,7 @@ def ocr_excel(user, op_id):
         con.execute("UPDATE operations SET meta=? WHERE id=?", (json.dumps(meta, ensure_ascii=False), op_id))
     return send_file(io.BytesIO(read_data(path)),
                      mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                     as_attachment=True, download_name=f"estudio_dutto_{op_id}.xlsx")
+                     as_attachment=True, download_name=f"estudiodutto_{op_id}.xlsx")
 
 
 # ---------------------------------------------------------- Panel / Estudio / Portal
@@ -815,7 +824,7 @@ def download_operation(user, op_id):
         return jsonify({"detail": "Excel no disponible"}), 404
     return send_file(io.BytesIO(read_data(row["result_path"])),
                      mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                     as_attachment=True, download_name=f"estudio_dutto_{op_id}.xlsx")
+                     as_attachment=True, download_name=f"estudiodutto_{op_id}.xlsx")
 
 
 @app.route("/api/studio/logo", methods=["POST"])
@@ -878,7 +887,7 @@ def portal_upload(token):
     return jsonify({"ok": True, "archivos": saved, "message": "Tus extractos llegaron al estudio."})
 
 
-# ------------------------------------------- Endpoints nativos del panel del estudio
+# ------------------------------------------- Endpoints nativos del panel Cowork
 def _studio_client(user, row, con):
     d = dict(row)
     pending = con.execute(
@@ -1111,7 +1120,7 @@ def serve_data(path):
     return Response("No encontrado", status=404)
 
 
-@app.route("/favicon.ico")
+@app.route("/brand/logo-estudio-dutto.png")
 def favicon():
     return send_from_directory(FRONTEND, "favicon.ico")
 
@@ -1133,12 +1142,9 @@ def serve_brand(path):
 
 @app.route("/panel")
 @app.route("/facturador")
-def panel_page():
-    if PANEL_PASSWORD:
-        auth = request.authorization
-        if not auth or auth.password != PANEL_PASSWORD:
-            return Response("Acceso restringido", 401, {"WWW-Authenticate": 'Basic realm="Estudio Dutto Panel"'})
-    return send_from_directory(FRONTEND, "panel.html")
+@app.route("/precios")
+def legacy_redirect():
+    return redirect("/")
 
 
 @app.route("/")
@@ -1165,5 +1171,5 @@ def serve_frontend(path=""):
 init_db()
 
 if __name__ == "__main__":
-    print("Estudio dutto corriendo en http://localhost:3210")
+    print("Estudio Dutto local corriendo en http://localhost:3210")
     app.run(host="127.0.0.1", port=3210, threaded=True, debug=False)

@@ -1,4 +1,4 @@
-"""Motor de conversión PDF -> Excel para Estudio dutto.
+"""Motor de conversión PDF -> Excel calibrado sobre el formato de salida de Estudio Dutto.
 
 Salida: hoja 'Extractos' con columnas:
   fecha, descripcion, [detalle|referencia], importe, saldo, tipo_movimiento, fuente, imputacion
@@ -477,7 +477,7 @@ def _ocr_pdf(pdf):
 
 
 def convert_pdf(data, nombre_banco="galicia", filename="extracto.pdf", passwords=None, preferences=None):
-    """Convierte un PDF a XLSX (bytes) siguiendo el esquema de Estudio dutto."""
+    """Convierte un PDF a XLSX (bytes) siguiendo el esquema exacto de Estudio Dutto."""
     decrypted, challenge = decrypt_if_needed(data, passwords)
     if challenge:
         raise ConversionError("pdf_password_required", "El PDF está protegido con contraseña.", files=challenge)
