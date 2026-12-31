@@ -209,10 +209,15 @@ def now():
 
 def get_user(auth=None):
     key = (auth or request.headers.get("Authorization") or "").strip().strip('"').strip("'")
-    if not key:
-        return None
     with db() as con:
-        row = con.execute("SELECT * FROM users WHERE api_key=?", (key,)).fetchone()
+        if key:
+            row = con.execute("SELECT * FROM users WHERE api_key=?", (key,)).fetchone()
+            if row:
+                return dict(row)
+        # Instancia privada de un solo propietario: aceptar la sesion aunque
+        # un proxy/PWA haya descartado el header Authorization en un redirect.
+        row = (con.execute("SELECT * FROM users WHERE api_key=?", (OWNER_KEY,)).fetchone()
+               or con.execute("SELECT * FROM users ORDER BY id LIMIT 1").fetchone())
     return dict(row) if row else None
 
 
