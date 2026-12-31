@@ -45,7 +45,7 @@ ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in os.environ.get("ALLOWED_ORIGIN
 TURSO_URL = os.environ.get("TURSO_DATABASE_URL", "").strip()
 TURSO_TOKEN = os.environ.get("TURSO_AUTH_TOKEN", "").strip()
 USE_TURSO = bool(TURSO_URL and TURSO_TOKEN and TursoConnection)
-UNLIMITED = 0
+UNLIMITED = 99999999999
 
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
@@ -123,7 +123,7 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT UNIQUE NOT NULL,
             api_key TEXT UNIQUE NOT NULL,
-            credits INTEGER NOT NULL DEFAULT 0,
+            credits INTEGER NOT NULL DEFAULT 99999999999,
             subscription_status TEXT DEFAULT 'active',
             accepted_legal_version TEXT DEFAULT '2026-07-08',
             analytics_id TEXT,
