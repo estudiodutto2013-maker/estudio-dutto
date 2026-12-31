@@ -259,5 +259,6 @@
       "source": "/users/usage-stats/",
       "destination": "https://estudio-dutto-api.onrender.com/users/usage-stats/"
     }
-  ]
+  ],
+  "trailingSlash": true
 }
