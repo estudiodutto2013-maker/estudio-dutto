@@ -2,8 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "framework": null,
-  "cleanUrls": true,
-  "trailingSlash": false,
   "rewrites": [
     { "source": "/health", "destination": "https://estudio-dutto-api.onrender.com/health" },
     { "source": "/auth/:path*", "destination": "https://estudio-dutto-api.onrender.com/auth/:path*" },
