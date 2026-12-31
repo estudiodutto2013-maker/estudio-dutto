@@ -17,6 +17,13 @@ from functools import wraps
 from flask import Flask, request, jsonify, send_file, send_from_directory, Response, redirect
 from werkzeug.utils import secure_filename
 
+try:
+    from turso_db import TursoConnection
+    import storage as file_storage
+except ImportError:
+    TursoConnection = None
+    file_storage = None
+
 from parser import (
     BANCOS, convert_pdf, ConversionError, EXTRA_COLUMN,
     CAUSAS_SIN_MOVIMIENTOS, ACCION_SIN_MOVIMIENTOS,
@@ -31,18 +38,81 @@ DB_PATH = os.path.join(DATA, "estudio_dutto.db")
 for d in (DATA, RESULTS, DRIVES):
     os.makedirs(d, exist_ok=True)
 
-OWNER_KEY = "estudio-dutto-local-propietario"
+OWNER_KEY = os.environ.get("OWNER_KEY", "estudio-dutto-local-propietario").strip()
+PANEL_PASSWORD = os.environ.get("PANEL_PASSWORD", "").strip()
+ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+TURSO_URL = os.environ.get("TURSO_DATABASE_URL", "").strip()
+TURSO_TOKEN = os.environ.get("TURSO_AUTH_TOKEN", "").strip()
+USE_TURSO = bool(TURSO_URL and TURSO_TOKEN and TursoConnection)
 UNLIMITED = 999999999
 
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
 
 
+@app.before_request
+def cors_preflight():
+    if request.method == "OPTIONS" and request.headers.get("Origin") in ALLOWED_ORIGINS:
+        return Response(status=204)
+
+
+@app.after_request
+def cors_headers(resp):
+    origin = request.headers.get("Origin")
+    if origin and (origin in ALLOWED_ORIGINS or "*" in ALLOWED_ORIGINS):
+        resp.headers["Access-Control-Allow-Origin"] = origin
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, RSC, x-operation-id"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS"
+        resp.headers["Access-Control-Allow-Credentials"] = "true"
+    return resp
+
+
+@app.route("/health")
+def health():
+    return jsonify({
+        "ok": True,
+        "service": "estudio-dutto-api",
+        "db": "turso" if USE_TURSO else "sqlite",
+        "storage": "r2" if (file_storage and file_storage.is_r2()) else "local",
+    })
+
+
 # ---------------------------------------------------------------- DB
 def db():
+    if USE_TURSO:
+        return TursoConnection(TURSO_URL, TURSO_TOKEN)
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     return con
+
+
+# ------------------------------------------------------------- Storage
+def save_data(rel_key: str, data: bytes) -> str:
+    if file_storage:
+        return file_storage.save_bytes(DATA, rel_key, data)
+    path = os.path.join(DATA, *rel_key.replace("\\", "/").lstrip("/").split("/"))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as out:
+        out.write(data)
+    return path
+
+
+def read_data(ref: str) -> bytes:
+    if not ref:
+        raise FileNotFoundError("Sin archivo")
+    if ref.startswith("r2://"):
+        return file_storage.read_bytes(DATA, ref)
+    path = ref if os.path.isabs(ref) else os.path.join(DATA, *ref.lstrip("/").split("/"))
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def data_exists(ref: str) -> bool:
+    if not ref:
+        return False
+    if ref.startswith("r2://"):
+        return bool(file_storage and file_storage.exists(DATA, ref))
+    return os.path.exists(ref)
 
 
 def init_db():
@@ -482,9 +552,7 @@ def process_pdfs(user):
         op_update(op_id, status="procesando")
         try:
             xlsx, rows = convert_pdf(data, banco, f.filename, passwords=passwords, preferences=prefs)
-            path = os.path.join(RESULTS, f"op_{op_id}.xlsx")
-            with open(path, "wb") as out:
-                out.write(xlsx)
+            path = save_data(f"results/op_{op_id}.xlsx", xlsx)
             op_update(op_id, status="listo", result_path=path, meta=json.dumps({"filas": len(rows)}))
             all_rows.extend(rows)
             for r in rows:
@@ -525,8 +593,7 @@ def process_pdfs(user):
     buf = io.BytesIO()
     wb.save(buf)
     payload = buf.getvalue()
-    with open(os.path.join(RESULTS, f"op_{op_id}.xlsx"), "wb") as out:
-        out.write(payload)
+    save_data(f"results/op_{op_id}.xlsx", payload)
     resp = Response(payload, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     resp.headers["x-operation-id"] = str(op_id)
     resp.headers["x-archivos-no-procesados"] = ",".join(unprocessed)
@@ -557,9 +624,7 @@ def ocr_iniciar(user):
         op_update(op_id, status="procesando")
         try:
             xlsx, rows = convert_pdf(data, banco, f.filename, passwords=_file_passwords(), preferences=prefs)
-            path = os.path.join(RESULTS, f"ocr_{op_id}.xlsx")
-            with open(path, "wb") as out:
-                out.write(xlsx)
+            path = save_data(f"results/ocr_{op_id}.xlsx", xlsx)
             import pypdf
             try:
                 paginas += len(pypdf.PdfReader(io.BytesIO(data)).pages)
@@ -651,14 +716,15 @@ def ocr_excel(user, op_id):
     if not info:
         return jsonify({"detail": "Lectura no encontrada", "code": "no_existe"}), 404
     path = info["_row"].get("result_path")
-    if not path or not os.path.exists(path):
+    if not data_exists(path):
         return jsonify({"detail": "Excel no disponible", "code": "otro"}), 404
     row = info["_row"]
     meta = json.loads(row.get("meta") or "{}")
     meta["entregada"] = True
     with db() as con:
         con.execute("UPDATE operations SET meta=? WHERE id=?", (json.dumps(meta, ensure_ascii=False), op_id))
-    return send_file(path, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    return send_file(io.BytesIO(read_data(path)),
+                     mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                      as_attachment=True, download_name=f"estudio_dutto_{op_id}.xlsx")
 
 
@@ -725,13 +791,11 @@ def convert_inbox(user, item_id):
     item = dict(row)
     body = request.get_json(silent=True) or {}
     banco = body.get("banco") or item.get("banco") or "galicia"
-    data = open(item["stored_path"], "rb").read()
+    data = read_data(item["stored_path"])
     op_id = op_record(user, "inbox", banco, item["filename"], client_name=item["client_name"])
     try:
         xlsx, rows = convert_pdf(data, banco, item["filename"], preferences=user_prefs(user["id"]))
-        path = os.path.join(RESULTS, f"op_{op_id}.xlsx")
-        with open(path, "wb") as out:
-            out.write(xlsx)
+        path = save_data(f"results/op_{op_id}.xlsx", xlsx)
         op_update(op_id, status="listo", result_path=path, meta=json.dumps({"filas": len(rows)}))
         with db() as con:
             con.execute("UPDATE inbox SET status='procesado', banco=?, operation_id=? WHERE id=?", (banco, op_id, item_id))
@@ -747,9 +811,10 @@ def convert_inbox(user, item_id):
 def download_operation(user, op_id):
     with db() as con:
         row = con.execute("SELECT * FROM operations WHERE id=? AND user_id=?", (op_id, user["id"])).fetchone()
-    if not row or not row["result_path"] or not os.path.exists(row["result_path"]):
+    if not row or not data_exists(row["result_path"]):
         return jsonify({"detail": "Excel no disponible"}), 404
-    return send_file(row["result_path"], mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    return send_file(io.BytesIO(read_data(row["result_path"])),
+                     mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                      as_attachment=True, download_name=f"estudio_dutto_{op_id}.xlsx")
 
 
@@ -761,8 +826,7 @@ def upload_logo(user):
         return jsonify({"detail": "No subiste logo"}), 400
     ext = os.path.splitext(secure_filename(f.filename))[1].lower() or ".png"
     name = f"logo_{user['id']}_{uuid.uuid4().hex[:8]}{ext}"
-    os.makedirs(os.path.join(DATA, "logos"), exist_ok=True)
-    f.save(os.path.join(DATA, "logos", name))
+    save_data(f"logos/{name}", f.read())
     with db() as con:
         con.execute("UPDATE users SET studio_logo=? WHERE id=?", ("/data/logos/" + name, user["id"]))
     return jsonify({"ok": True, "studio_logo": "/data/logos/" + name})
@@ -798,15 +862,13 @@ def portal_upload(token):
             return jsonify({"detail": "Enlace inválido"}), 404
         user = con.execute("SELECT * FROM users WHERE id=?", (link["user_id"],)).fetchone()
     banco = request.form.get("nombre_banco") or "galicia"
-    folder = os.path.join(DRIVES, user["studio_id"], secure_filename(link["client_name"]))
-    os.makedirs(folder, exist_ok=True)
+    folder = f"drives/{user['studio_id']}/{secure_filename(link['client_name'])}"
     saved = []
     for f in _files():
         if not f or not f.filename:
             continue
         fname = secure_filename(f.filename) or ("archivo_" + uuid.uuid4().hex[:6] + ".pdf")
-        path = os.path.join(folder, f"{int(time.time())}_{fname}")
-        f.save(path)
+        path = save_data(f"{folder}/{int(time.time())}_{fname}", f.read())
         with db() as con:
             con.execute("INSERT INTO inbox(user_id,client_link_id,client_name,filename,stored_path,status,banco,created_at) VALUES(?,?,?,?,?,?,?,?)",
                         (user["id"], link["id"], link["client_name"], f.filename, path, "pendiente", banco, now()))
@@ -937,13 +999,11 @@ def studio_inbox_list(user):
 
 def _convert_inbox_row(user, item):
     banco = item.get("banco") or "galicia"
-    data = open(item["stored_path"], "rb").read()
+    data = read_data(item["stored_path"])
     op_id = op_record(user, "inbox", banco, item["filename"], client_name=item["client_name"])
     try:
         xlsx, rows = convert_pdf(data, banco, item["filename"], preferences=user_prefs(user["id"]))
-        path = os.path.join(RESULTS, f"op_{op_id}.xlsx")
-        with open(path, "wb") as out:
-            out.write(xlsx)
+        path = save_data(f"results/op_{op_id}.xlsx", xlsx)
         op_update(op_id, status="listo", result_path=path, meta=json.dumps({"filas": len(rows)}))
         with db() as con:
             con.execute("UPDATE inbox SET status='procesado', banco=?, operation_id=? WHERE id=?", (banco, op_id, item["id"]))
@@ -1006,9 +1066,8 @@ def studio_branding_get_patch(user):
                 con.execute("UPDATE users SET studio_name=? WHERE id=?", (name, user["id"]))
         if logo:
             ext = os.path.splitext(secure_filename(logo.filename))[1].lower() or ".png"
-            os.makedirs(os.path.join(DATA, "logos"), exist_ok=True)
             fname = f"logo_{user['id']}_{uuid.uuid4().hex[:8]}{ext}"
-            logo.save(os.path.join(DATA, "logos", fname))
+            save_data(f"logos/{fname}", logo.read())
             with db() as con:
                 con.execute("UPDATE users SET studio_logo=? WHERE id=?", ("/data/logos/" + fname, user["id"]))
     with db() as con:
@@ -1044,7 +1103,12 @@ def next_image():
 
 @app.route("/data/<path:path>")
 def serve_data(path):
-    return send_from_directory(DATA, path)
+    local = os.path.join(DATA, path)
+    if os.path.isfile(local):
+        return send_file(local)
+    if file_storage and file_storage.exists(DATA, "r2://" + path):
+        return send_file(io.BytesIO(file_storage.read_bytes(DATA, "r2://" + path)))
+    return Response("No encontrado", status=404)
 
 
 @app.route("/favicon.ico")
@@ -1070,6 +1134,10 @@ def serve_brand(path):
 @app.route("/panel")
 @app.route("/facturador")
 def panel_page():
+    if PANEL_PASSWORD:
+        auth = request.authorization
+        if not auth or auth.password != PANEL_PASSWORD:
+            return Response("Acceso restringido", 401, {"WWW-Authenticate": 'Basic realm="Estudio Dutto Panel"'})
     return send_from_directory(FRONTEND, "panel.html")
 
 
