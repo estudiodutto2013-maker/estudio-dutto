@@ -16,6 +16,9 @@
     { "source": "/api/:path*", "destination": "https://estudio-dutto-api.onrender.com/api/:path*" },
     { "source": "/studio/:path*", "destination": "https://estudio-dutto-api.onrender.com/studio/:path*" },
     { "source": "/data/:path*", "destination": "https://estudio-dutto-api.onrender.com/data/:path*" },
-    { "source": "/portal/:token", "destination": "https://estudio-dutto-api.onrender.com/portal/:token" }
+    { "source": "/portal/:token", "destination": "https://estudio-dutto-api.onrender.com/portal/:token" },
+    { "source": "/panel", "destination": "https://estudio-dutto-api.onrender.com/panel" },
+    { "source": "/facturador", "destination": "https://estudio-dutto-api.onrender.com/facturador" },
+    { "source": "/precios", "destination": "https://estudio-dutto-api.onrender.com/precios" }
   ]
 }
