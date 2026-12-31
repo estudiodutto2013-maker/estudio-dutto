@@ -562,10 +562,12 @@ def process_pdfs(user):
     all_rows = []
     unprocessed = []
     for idx, f in enumerate(archivos):
-        data = f.read()
         op_id = op_record(user, "directo", banco, f.filename)
         op_update(op_id, status="procesando")
         try:
+            data = f.read()
+            if not data or len(data) < 100:
+                raise ConversionError("pdf_incompleto", "El archivo llegó vacío o incompleto. Volvé a subirlo.")
             xlsx, rows = convert_pdf(data, banco, f.filename, passwords=passwords, preferences=prefs)
             path = save_data(f"results/op_{op_id}.xlsx", xlsx)
             op_update(op_id, status="listo", result_path=path, meta=json.dumps({"filas": len(rows)}))
@@ -587,7 +589,13 @@ def process_pdfs(user):
         except Exception as e:
             unprocessed.append(f.filename)
             op_update(op_id, status="fallo", error=str(e))
-            return jsonify({"detail": "No pudimos procesar el archivo: " + str(e), "code": "otro"}), 500
+            msg = str(e)
+            if any(k in msg.lower() for k in ("stream has ended", "pdfreaderror", "eof", "disconnected", "truncated", "incompleto")):
+                return jsonify({
+                    "detail": "El PDF llegó incompleto o está dañado. Volvé a subir el archivo completo.",
+                    "code": "pdf_incompleto",
+                }), 400
+            return jsonify({"detail": "No pudimos procesar el archivo: " + msg, "code": "otro"}), 500
 
     # Reconstruir XLSX consolidado con las imputaciones finales
     import openpyxl
