@@ -48,6 +48,7 @@ USE_TURSO = bool(TURSO_URL and TURSO_TOKEN and TursoConnection)
 UNLIMITED = 99999999999
 
 app = Flask(__name__, static_folder=None)
+app.url_map.strict_slashes = False
 app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
 
 
