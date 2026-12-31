@@ -3,5 +3,19 @@
   "version": 2,
   "framework": null,
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/health", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/health" },
+    { "source": "/auth/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/auth/:path*" },
+    { "source": "/users/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/users/:path*" },
+    { "source": "/payments/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/payments/:path*" },
+    { "source": "/subscriptions/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/subscriptions/:path*" },
+    { "source": "/support/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/support/:path*" },
+    { "source": "/manual-review-operation/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/manual-review-operation/:path*" },
+    { "source": "/start-operation/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/start-operation/:path*" },
+    { "source": "/api/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/api/:path*" },
+    { "source": "/studio/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/studio/:path*" },
+    { "source": "/data/:path*", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/data/:path*" },
+    { "source": "/portal/:token", "destination": "https://estudiodutto123-estudio-dutto-api.hf.space/portal/:token" }
+  ]
 }
